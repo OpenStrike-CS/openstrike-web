@@ -1,6 +1,6 @@
-/* MELI - Counter Strike 1.6 landing: Andes (MercadoLibre) geometry on a dark surface.
+/* OpenStrike - Counter Strike 1.6 landing: dark-surface geometry.
    Dark page, raised cards with a hairline, the theme's chrome colour and
-   the meli blue as the single primary action. Rotation and offset hard
+   the accent blue as the single primary action. Rotation and offset hard
    shadows are allowed in exactly one place: the sticker accents block near
    the end of this file, which holds four accents and nothing else.
    No third-party anything: CSP default-src 'self', system fonts only. */
