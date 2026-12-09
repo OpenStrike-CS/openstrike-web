@@ -26,7 +26,7 @@ function html(dir) {
 }
 
 // Served from elsewhere by the API, so public/ cannot answer for them.
-const ELSEWHERE = ["/play/", "/src/", "/api/", "/ws/"];
+const ELSEWHERE = ["/play/", "/src/", "/api/", "/ws/", "/ranking.json"];
 
 /* JS string literals too.
  *
@@ -49,7 +49,8 @@ let checked = 0;
 for (const file of [...js(pub), ...js(join(root, "src"))]) {
   const src = readFileSync(file, "utf8");
   // Only string literals that look like a served asset path. A bare
-  // "/api/servers" is a route, not a file, and ELSEWHERE skips it.
+  // "/api/servers" and "/ranking.json" are backend routes, not files;
+  // ELSEWHERE skips them (the edge worker proxies them to the API).
   for (const m of src.matchAll(/["'`](\/[A-Za-z0-9_\-./]+\.(?:png|jpg|jpeg|svg|webp|gif|css|json|txt|wasm))["'`]/g)) {
     const ref = m[1];
     if (ELSEWHERE.some((p) => ref.startsWith(p))) continue;
