@@ -554,7 +554,7 @@
     return (data.per_site && data.per_site[site]) || [];
   }
 
-  var RANKING_ROWS = 15;
+  var RANKING_ROWS = 10;
 
   /* Nobody has played yet. The table shows its 15 positions with the
      numbers and nothing else, because inventing names to fill it would
