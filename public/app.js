@@ -356,6 +356,12 @@
       card.classList.add("is-soon");
       top.appendChild(statusNode({ label: "próximamente", className: "down" }));
       card.appendChild(top);
+      // Mirror the online card's body so a pending room reads as the same
+      // card disabled, not an empty box: a muted map line and 0 / slots.
+      card.appendChild(text("p", "server-map", "en breve"));
+      var soonPlayers = text("p", "server-players");
+      soonPlayers.appendChild(text("span", null, "0 / " + String(slots)));
+      card.appendChild(soonPlayers);
       var soonPlay = text("button", "button button-primary server-play", "Jugar");
       soonPlay.type = "button";
       soonPlay.disabled = true;
