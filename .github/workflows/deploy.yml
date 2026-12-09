@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'OpenStrike-CS/openstrike-web'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
