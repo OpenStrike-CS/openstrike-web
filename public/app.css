@@ -237,6 +237,8 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
   gap: 16px 24px; margin: 0;
 }
 .stats > div { border-left: 1px solid var(--line); padding-left: 16px; }
+/* The orphan usage tile sits under the rightmost column, not alone at left. */
+.stats > div:last-child { grid-column-end: -1; }
 .stats dt {
   color: var(--ink-2); font-size: .72rem; font-weight: 600;
   text-transform: uppercase; letter-spacing: .06em;
@@ -277,7 +279,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
   transition: box-shadow .15s ease;
 }
 .server:hover { box-shadow: var(--shadow-2); }
-.server.is-soon { box-shadow: none; background: var(--surface); }
+.server.is-soon { box-shadow: none; background: var(--surface); opacity: .5; }
 .server.is-soon:hover { box-shadow: none; }
 .server.is-down .server-meta { color: var(--danger-ink); }
 .server.is-down .server-meta,
@@ -482,3 +484,6 @@ code { font-family: var(--mono); }
 .ranking tr.empty td { color: var(--ink-3); }
 .ranking tr.empty .rank-badge { opacity: .45; }
 .ranking tr.empty .nick { font-style: italic; }
+
+.section-sub a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.section-sub a:hover { color: #fff; }
