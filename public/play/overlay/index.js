@@ -18,6 +18,7 @@
   var VOL_KEY = "openstrike.volume";
   var SENS_KEY = "openstrike.sensitivity";
   var HUD_SIZE_KEY = "openstrike.hudsize";
+  var VOICE_KEY = "openstrike.voice";
 
   function get(key, fallback) {
     try {
@@ -36,6 +37,27 @@
     } catch (e) { /* private mode: this session still works */ }
   }
 
+  function normVoice(o) {
+    o = (o && typeof o === "object") ? o : {};
+    var presets = ["grave", "agudo", "robot"];
+    var preset = presets.indexOf(o.preset) >= 0 ? o.preset : "grave";
+    var i = Math.round(Number(o.intensity));
+    if (!isFinite(i)) i = 3;
+    i = Math.min(5, Math.max(1, i));
+    return { on: o.on === true, preset: preset, intensity: i };
+  }
+
+  function getVoice() {
+    try {
+      var raw = window.localStorage.getItem(VOICE_KEY);
+      return normVoice(raw ? JSON.parse(raw) : null);
+    } catch (e) { return normVoice(null); }
+  }
+
+  function setVoice(v) {
+    try { window.localStorage.setItem(VOICE_KEY, JSON.stringify(v)); } catch (e) { /* private mode */ }
+  }
+
   function Overlay() {
     this.ui = null;
     this.store = null;
@@ -44,6 +66,7 @@
     this.volume = get(VOL_KEY, 80);
     this.sensitivity = get(SENS_KEY, 2.5);
     this.hudSize = get(HUD_SIZE_KEY, 130);
+    this.voice = getVoice();
     this.muted = false;
     this.hadLock = false;
     this._poll = null;
@@ -399,6 +422,37 @@
       set(SENS_KEY, self.sensitivity);
       self.applySensitivity();
     });
+
+    function syncVoiceUI() {
+      ui.voiceToggle.checked = self.voice.on;
+      ui.voiceIntensity.value = String(self.voice.intensity);
+      ui.voiceIntValue.textContent = String(self.voice.intensity);
+      for (var k in ui.voicePresets) {
+        if (ui.voicePresets.hasOwnProperty(k)) {
+          ui.voicePresets[k].classList.toggle("on", k === self.voice.preset);
+        }
+      }
+    }
+    function applyVoice() {
+      setVoice(self.voice);
+      if (global.OpenStrikeVoice) global.OpenStrikeVoice.apply(self.voice);
+      syncVoiceUI();
+    }
+    ui.voiceToggle.addEventListener("change", function () {
+      self.voice = normVoice({ on: ui.voiceToggle.checked, preset: self.voice.preset, intensity: self.voice.intensity });
+      applyVoice();
+    });
+    Object.keys(ui.voicePresets).forEach(function (k) {
+      ui.voicePresets[k].addEventListener("click", function () {
+        self.voice = normVoice({ on: self.voice.on, preset: k, intensity: self.voice.intensity });
+        applyVoice();
+      });
+    });
+    ui.voiceIntensity.addEventListener("input", function () {
+      self.voice = normVoice({ on: self.voice.on, preset: self.voice.preset, intensity: parseInt(ui.voiceIntensity.value, 10) });
+      applyVoice();
+    });
+    syncVoiceUI();
   };
 
   Overlay.prototype.hide = function () {

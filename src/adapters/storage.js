@@ -37,5 +37,6 @@ export const KEYS = Object.freeze({
   id: "openstrike.id",
   site: "openstrike.site",
   tag: "openstrike.tag",
-  hudSize: "openstrike.hudsize"
+  hudSize: "openstrike.hudsize",
+  voice: "openstrike.voice"
 });

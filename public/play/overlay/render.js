@@ -232,11 +232,44 @@
     hudField.appendChild(hudLabel);
     hudField.appendChild(hudInput);
 
+    // --- voice anonymizer: distort the mic for anonymity
+    var voiceField = el("div", "ov-field");
+    var voiceHead = el("label", "ov-check");
+    var voiceToggle = document.createElement("input");
+    voiceToggle.type = "checkbox";
+    voiceToggle.tabIndex = -1;
+    voiceHead.appendChild(voiceToggle);
+    voiceHead.appendChild(el("span", null, "Distorsionar mi voz"));
+    voiceField.appendChild(voiceHead);
+    var voicePresetRow = el("div", "ov-presets");
+    var voicePresets = {};
+    [["grave", "Grave"], ["agudo", "Agudo"], ["robot", "Robot"]].forEach(function (p) {
+      var b = button("ov-preset");
+      b.textContent = p[1];
+      b.tabIndex = -1;
+      voicePresets[p[0]] = b;
+      voicePresetRow.appendChild(b);
+    });
+    voiceField.appendChild(voicePresetRow);
+    var voiceIntLabel = el("label");
+    voiceIntLabel.appendChild(el("span", null, "Intensidad"));
+    var voiceIntValue = el("span", null, "3");
+    voiceIntLabel.appendChild(voiceIntValue);
+    var voiceIntensity = document.createElement("input");
+    voiceIntensity.type = "range";
+    voiceIntensity.min = "1";
+    voiceIntensity.max = "5";
+    voiceIntensity.step = "1";
+    voiceIntensity.tabIndex = -1;
+    voiceField.appendChild(voiceIntLabel);
+    voiceField.appendChild(voiceIntensity);
+
     optCard.appendChild(optBack);
     optCard.appendChild(el("strong", null, "Opciones"));
     optCard.appendChild(volField);
     optCard.appendChild(sensField);
     optCard.appendChild(hudField);
+    optCard.appendChild(voiceField);
     optCard.appendChild(el("p", "ov-note",
       "Volumen y sensibilidad se aplican al instante. El tamaño del HUD "
       + "lo fija el engine al arrancar, así que toma efecto al recargar."));
@@ -270,6 +303,8 @@
       optSheet: optSheet, optBack: optBack,
       volInput: volInput, volValue: volValue,
       hudInput: hudInput, hudValue: hudValue,
+      voiceToggle: voiceToggle, voicePresets: voicePresets,
+      voiceIntensity: voiceIntensity, voiceIntValue: voiceIntValue,
       sensInput: sensInput, sensValue: sensValue,
       keySheet: keySheet, keyBack: keyBack, keys: keys
     };

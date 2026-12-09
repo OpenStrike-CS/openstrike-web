@@ -215,3 +215,18 @@
 .sb-self > :first-child { color: var(--accent-ink); font-weight: 700; }
 .sb-foot { padding: 8px 30px 14px; font-size: .8rem; color: var(--ink-2); }
 @media (max-width: 760px) { .sb-teams { grid-template-columns: 1fr; } }
+
+/* ---- voice anonymizer controls ------------------------------------ */
+.ov-check { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
+.ov-check input { width: 16px; height: 16px; accent-color: var(--accent-ink); }
+.ov-presets { display: flex; gap: .4rem; margin: .4rem 0 .2rem; }
+.ov-preset {
+  flex: 1; padding: .4rem .2rem; cursor: pointer;
+  background: rgba(18, 20, 26, .72); border: 1px solid var(--line);
+  border-radius: var(--radius); color: var(--ink-2); font-size: .82rem;
+}
+.ov-preset:hover { border-color: var(--line-strong); color: var(--ink); }
+.ov-preset.on {
+  border-color: var(--accent-ink); color: var(--accent-ink);
+  background: rgba(35, 39, 51, .9);
+}
