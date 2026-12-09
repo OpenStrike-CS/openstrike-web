@@ -88,7 +88,9 @@ async function start() {
      does not change afterwards: no crossfade, no rotation. */
   const logoImg = document.getElementById("play-logo");
   if (logoImg) {
-    const stickers = [window.__openstrikeAssets.stickerCT, window.__openstrikeAssets.stickerT]
+    // CT is out of the pool until a clean CT sticker (no white spray smudge)
+    // ships; the T sticker is the clean one, so the gate only shows it.
+    const stickers = [window.__openstrikeAssets.stickerT]
       .filter(Boolean);
     if (stickers.length) {
       logoImg.src = stickers[Math.floor(Math.random() * stickers.length)];
