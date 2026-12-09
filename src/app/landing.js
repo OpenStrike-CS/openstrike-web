@@ -10,6 +10,7 @@ import { loadTheme, applyTheme, BUILT_IN } from "../adapters/theme-dom.js";
 import { normaliseSites } from "../core/identity/player.js";
 import { translator, negotiate } from "../core/i18n.js";
 import { pickLocale } from "../core/theme/resolve.js";
+import { startBeacon } from "../adapters/beacon.js";
 
 const LOCALES = ["es", "en"];
 
