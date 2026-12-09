@@ -29,7 +29,7 @@ bad()  { printf '  \033[31mFAIL\033[0m  %s\n' "$*"; fail=1; }
 
 # ---------------------------------------------------------------- 1
 say "1. Unit tests"
-if node --test tests/ >/tmp/osk-tests.$$ 2>&1; then
+if node --test tests/*.test.js >/tmp/osk-tests.$$ 2>&1; then
   ok "$(grep -c '^✔\|^ok' /tmp/osk-tests.$$ 2>/dev/null || echo '') passing"
 else
   bad "see the output below"; cat /tmp/osk-tests.$$
