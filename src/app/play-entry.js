@@ -14,11 +14,13 @@ import { pickLocale, assetUrl } from "../core/theme/resolve.js";
 import { installVoiceAnonymizer } from "../adapters/voice/anonymizer.js";
 import { get, KEYS } from "../adapters/storage.js";
 import { parseVoice } from "../core/voice/settings.js";
+import { startBeacon } from "../adapters/beacon.js";
 
 /* Wrap getUserMedia before the engine can ask for the mic, so the
    player can distort their voice for anonymity. Reads the live setting
    on each capture; off means the real stream passes through untouched. */
 installVoiceAnonymizer(() => parseVoice(get(KEYS.voice)));
+startBeacon();
 
 const LOCALES = ["es", "en"];
 

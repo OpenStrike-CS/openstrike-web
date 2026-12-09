@@ -102,6 +102,8 @@ export async function start() {
   document.dispatchEvent(new CustomEvent("openstrike:sites", { detail: sites }));
 }
 
+startBeacon();
+
 start().catch((e) => {
   // The page still renders: every string it needs is in the markup
   // already, and the theme only overwrites what it can prove is safe.

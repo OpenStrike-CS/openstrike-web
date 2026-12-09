@@ -52,6 +52,9 @@
     statBots: document.getElementById("stat-bots"),
     statLeagues: document.getElementById("stat-leagues"),
     statMatches: document.getElementById("stat-matches"),
+    statPlaying: document.getElementById("stat-playing"),
+    statActive: document.getElementById("stat-active"),
+    statVisits: document.getElementById("stat-visits"),
     statUpdated: document.getElementById("stat-updated"),
     rankingTabs: document.getElementById("ranking-tabs"),
     rankingBody: document.getElementById("ranking-body"),
@@ -672,6 +675,19 @@
     loadServers();
   }
 
+  // Aggregate, cookieless usage counts from the server. Optional: if the
+  // endpoint is missing (older backend) the three tiles just stay at the dash.
+  function loadMetrics() {
+    if (!el.statPlaying && !el.statActive && !el.statVisits) {
+      return;
+    }
+    return fetchJSON("/api/metrics").then(function (m) {
+      if (el.statPlaying) { el.statPlaying.textContent = numberFmt.format(m.playing || 0); }
+      if (el.statActive) { el.statActive.textContent = numberFmt.format(m.active || 0); }
+      if (el.statVisits) { el.statVisits.textContent = numberFmt.format(m.visits_today || 0); }
+    }, function () { /* metrics are best-effort */ });
+  }
+
   function loadWords() {
     return fetch(WORDS_URL, { headers: { Accept: "text/plain" } }).then(function (res) {
       if (!res.ok) {
@@ -735,6 +751,13 @@
       renderRankingRows();
       refreshAll();
     });
+
+    loadMetrics();
+    // Usage counters change slowly and the endpoint is cheap: poll it
+    // every 15 s, far less often than the 1 s A2S server sweep.
+    window.setInterval(function () {
+      if (!document.hidden) { loadMetrics(); }
+    }, 15000);
 
     // One second, and only while the tab is visible: a hidden tab polling
     // the A2S sweep buys nobody anything and costs the game servers UDP.
