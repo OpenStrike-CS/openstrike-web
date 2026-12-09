@@ -1,0 +1,43 @@
+# Deploys the OpenStrike web to Cloudflare Workers (static assets) on
+# every push to main. The landing and the play shell are static; the
+# backend lives elsewhere (DigitalOcean) and the page reaches it at
+# runtime over /api and /ws.
+#
+# Required repo secrets:
+#   CLOUDFLARE_API_TOKEN   token with Workers Scripts:Edit on the
+#                          the OpenStrike Cloudflare account
+#   CLOUDFLARE_ACCOUNT_ID  (set as a repo secret)
+name: deploy-web
+
+on:
+  push:
+    branches: [main]
+    # The web client (overlay, play page, modules the page loads) lives
+    # in this repo, so any change here ships. Docs-only changes do not.
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Gates (tests, lint, link checks)
+        run: ./scripts/gates.sh
+      - name: Build the web root
+        run: ./scripts/build-web.sh
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --name openstrike-web

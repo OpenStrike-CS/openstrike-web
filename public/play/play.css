@@ -1,0 +1,220 @@
+/* MELI - Counter Strike 1.6, browser client gate.
+   Same dark Andes tokens as the landing (web/client/public/app.css): the
+   two views are one product. Rotation and offset hard shadows live only on
+   the logo, which is a sticker accent exactly as on the landing. */
+
+:root {
+  --accent: #3483fa;
+  --accent-hover: #4a92fb;
+  --accent-ink: #79aefc;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --danger-ink: #ff8a95;
+
+  --page: #0b0e14;
+  --surface: #141926;
+  --surface-2: #1d2433;
+
+  --ink: #eef2f8;
+  --ink-2: #9aa7bd;
+  --ink-3: #6b7689;
+  --line: #273040;
+  --line-strong: #3a465c;
+
+  --radius: 6px;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .55);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--page); color: var(--ink);
+  font-family: var(--sans); font-size: 14px; line-height: 1.5;
+  overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+/* SDL probes this element's CSS box to size the engine's window, and it
+   does it with the backing store temporarily set to 1x1. A canvas in
+   normal flow takes its height from the backing store's aspect ratio, so
+   a percentage height would read back square at that moment and the
+   engine would run square. Positioning it against the stage gives the box
+   a definite size that owes nothing to the backing store. */
+#canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  background: #000; display: block;
+}
+
+#lock-hint {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  margin: 0; z-index: 4; pointer-events: none;
+  background: rgba(0, 0, 0, .72); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 8px 14px; font-size: .82rem;
+}
+#lock-hint kbd {
+  font-family: var(--mono); font-size: .76rem;
+  background: var(--surface-2); border: 1px solid var(--line-strong);
+  border-radius: 4px; padding: 1px 5px;
+}
+
+#gate {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  background: var(--page); z-index: 5;
+  padding: 20px;
+}
+
+.panel {
+  position: relative;
+  /* Grows with the content up to a readable maximum, then the
+     select ellipsises. A fixed 420px cut off room names that a
+     deployment is free to make long. */
+  width: min(100%, 520px);
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  padding: 28px 24px 22px;
+  display: grid; gap: 14px;
+}
+
+/* the one sticker accent, same treatment as the landing hero */
+.logo {
+  width: min(100%, 260px); height: auto; justify-self: center;
+  transform: rotate(-3deg);
+  filter: drop-shadow(9px 11px 0 rgba(255, 230, 0, .16));
+  margin-bottom: 6px;
+  position: relative;
+  aspect-ratio: 640 / 427;
+}
+/* One team sticker, chosen at random on load (see play/index.html). It is
+   static: no crossfade, no rotation. */
+.logo-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: contain;
+}
+
+h1 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: 0; }
+
+#ready, #pick { display: grid; gap: 14px; }
+
+/* who is joining: inherited from the landing, not editable here */
+.who { margin: 0; display: grid; gap: 10px; }
+.who > div {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  /* A flex item will not shrink below its content by default, so a
+     long room name pushed the select straight out of the card. The
+     room names come from a theme and can be any length, so the row
+     has to be able to give. */
+  min-width: 0;
+}
+.who > div > * { min-width: 0; }
+.who > div > dt { flex: 0 0 auto; }
+.who > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.who dt {
+  color: var(--ink-2); font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.who dd {
+  margin: 0; font-weight: 600; font-size: .95rem; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.who .tag { color: var(--ink-2); font-weight: 400; font-family: var(--mono); font-size: .85rem; }
+.who .site-region { color: var(--ink-2); font-weight: 400; }
+
+/* The site is the one thing on this panel the player may change. It is a
+   real <select> so the OS gives its own list on every platform. */
+.site-select {
+  appearance: none; -webkit-appearance: none;
+  font: inherit; font-weight: 600; color: var(--ink);
+  background: var(--surface-2, #1d2433);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 30px 6px 10px; min-height: 34px; cursor: pointer;
+  /* Shrink to the space there is and cut the label, rather than
+     widening the card until it overflows the viewport. */
+  min-width: 0; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+                    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.site-select:focus-visible { outline: 2px solid var(--accent, #1a7fe8); outline-offset: 2px; }
+.site-select:disabled { opacity: .55; cursor: default; }
+.site-select option { background: var(--surface, #141926); color: var(--ink); }
+
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; padding: 10px 20px;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--accent); color: #fff;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background-color .15s ease;
+}
+button:hover:not(:disabled), .button:hover { background: var(--accent-hover); }
+button:focus-visible, .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { background: var(--surface-2); color: var(--ink-3); cursor: wait; }
+
+.button-ghost {
+  background: transparent; color: var(--accent-ink); border-color: var(--accent);
+}
+.button-ghost:hover { background: var(--accent-soft); }
+
+/* progress */
+#progress { display: grid; gap: 8px; }
+.bar {
+  height: 6px; border-radius: 999px; overflow: hidden;
+  background: var(--surface-2);
+}
+.bar span {
+  display: block; height: 100%; width: 0%;
+  background: var(--accent); border-radius: 999px;
+  transition: width .2s ease;
+}
+.bar.done span { background: var(--accent); }
+.progress-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+.status { margin: 0; color: var(--ink-2); font-size: .9rem; min-height: 1.2em; }
+.status.error { color: var(--danger-ink); }
+.pct { margin: 0; font-family: var(--mono); font-size: .85rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.detail { margin: 0; color: var(--ink-3); font-size: .78rem; font-family: var(--mono); min-height: 1.1em; }
+
+.hint { margin: 2px 0 0; color: var(--ink-2); font-size: .78rem; }
+.hint a { color: var(--accent-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Icon button with its own tooltip: title= waits a second and cannot be
+   styled, and this one also reports back after a click. */
+.icon-button {
+  position: absolute; top: 10px; right: 10px;
+  width: 32px; height: 32px; min-height: 0; padding: 0;
+  background: transparent; color: var(--ink-3);
+  border: 1px solid transparent; border-radius: var(--radius);
+}
+.icon-button:hover { background: var(--surface-2); color: var(--ink); }
+.icon-button svg { width: 16px; height: 16px; }
+.icon-button::after {
+  content: attr(data-tip);
+  position: absolute; top: 50%; right: calc(100% + 8px);
+  transform: translateY(-50%);
+  background: var(--surface-2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 4px 8px; font-size: .75rem; font-weight: 400; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .12s ease;
+}
+.icon-button:hover::after, .icon-button:focus-visible::after { opacity: 1; }
+
+.linkish {
+  display: inline; width: auto; min-height: 0; padding: 0;
+  background: none; border: 0; color: var(--accent-ink);
+  font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer;
+}
+.linkish:hover { color: var(--accent-hover); background: none; }

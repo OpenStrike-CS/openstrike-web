@@ -1,0 +1,10 @@
+{
+  "updated": "2026-12-08T00:00:00Z",
+  "players": [
+    { "rank": 1, "name": "moderno-jaguar", "tag": "#6HKC7F", "kills": 1842, "deaths": 1203, "hours": 94 },
+    { "rank": 2, "name": "quieto-condor",  "tag": "#2PLM4A", "kills": 1611, "deaths": 1190, "hours": 88 },
+    { "rank": 3, "name": "claro-puma",     "tag": "#9XZT1B", "kills": 1402, "deaths": 1255, "hours": 71 },
+    { "rank": 4, "name": "lento-tapir",    "tag": "#4KQW8E", "kills": 998,  "deaths": 1021, "hours": 55 },
+    { "rank": 5, "name": "vago-yacare",    "tag": "#7RND3C", "kills": 764,  "deaths": 903,  "hours": 40 }
+  ]
+}

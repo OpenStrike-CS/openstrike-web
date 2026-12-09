@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es" data-theme-default="default"
+      data-modules-build="2026-12-08-client-1f261dc"
+      data-content-url="/play/gamedata.zip?v=20261208b"
+      data-asset-cache="openstrike-assets-v1"
+      data-server-addr="10.27.0.1:27015">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws: wss:; img-src 'self' data:">
+<meta name="theme-color" content="#12141a">
+<link rel="icon" type="image/png" href="/themes/default/assets/favicon-180.png">
+<link rel="apple-touch-icon" href="/themes/default/assets/favicon-180.png">
+<title>OpenStrike CS</title>
+<link rel="stylesheet" href="/play/play.css">
+<link rel="stylesheet" href="/play/overlay/overlay.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" width="1280" height="720"></canvas>
+  <p id="lock-hint" hidden><span data-i18n="play.lockHintBefore">Clic en la pantalla para capturar el mouse · </span><kbd>Esc</kbd><span data-i18n="play.lockHintAfter"> lo suelta</span></p>
+
+  <div id="gate">
+    <div class="panel">
+      <button id="clear-cache" class="icon-button" type="button"
+              aria-label="Limpiar caché" data-tip="Limpiar caché">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2.3 5.7"/>
+          <polyline points="20 5 20 11 14 11"/>
+        </svg>
+      </button>
+
+      <div class="logo">
+        <img class="logo-img" id="play-logo" src="/themes/default/assets/sticker-ct.png"
+             alt="" width="640" height="427">
+      </div>
+
+      <div id="ready" hidden>
+        <h1 data-i18n="play.joinHeading">Entrar al servidor</h1>
+        <dl class="who">
+          <div><dt data-i18n="play.playerLabel">Jugador</dt><dd id="who-nick">…</dd></div>
+          <div><dt><label for="who-site" data-i18n="play.siteLabel">Site</label></dt>
+            <dd><select id="who-site" class="site-select"></select></dd></div>
+        </dl>
+        <button id="join" type="button" data-i18n="play.play">Jugar</button>
+      </div>
+
+      <div id="pick" hidden>
+        <h1 data-i18n="play.pickHeading">Elegí un site</h1>
+        <p class="status">Tu nick y el site salen de la home: entrá, tocá
+          Jugar en el site que quieras y volvés acá listo.</p>
+        <a class="button" href="/" data-i18n="play.goHome">Ir a la home</a>
+      </div>
+
+      <div id="progress" hidden>
+        <div class="progress-row">
+          <p id="status" class="status">…</p>
+          <p id="pct" class="pct">0%</p>
+        </div>
+        <div class="bar"><span id="bar-fill"></span></div>
+        <p id="detail" class="detail"></p>
+      </div>
+
+      <p class="hint">La primera vez baja los assets. Quedan cacheados en
+        disco, así que la próxima entrada arranca derecho.
+        <a href="/" data-i18n="play.back">volver</a></p>
+    </div>
+  </div>
+</div>
+<script src="/play/overlay/state.js"></script>
+<script src="/play/overlay/render.js"></script>
+<script src="/play/overlay/scoreboard.js"></script>
+<script src="/play/overlay/index.js"></script>
+<script src="/play/fflate.js"></script>
+<script src="/play/xash.js"></script>
+<script type="module" src="/src/app/play-entry.js"></script>
+</body>
+</html>

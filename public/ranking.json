@@ -1,0 +1,8 @@
+{
+  "demo": false,
+  "matches_played": null,
+  "note": "Empty until the stats server is connected. The rooms come from the theme, not from this file: a deployment that renames its rooms should not have to edit its scores.",
+  "formula": "puntos = 2·K + 1·A - 1·M (solo contra humanos; los bots no suman ni restan)",
+  "global": [],
+  "per_site": {}
+}

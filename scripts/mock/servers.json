@@ -1,0 +1,8 @@
+{
+  "servers": [
+    { "name": "MLA", "status": "up",   "map": "de_dust2", "players": 14, "maxPlayers": 20, "ping": 18 },
+    { "name": "MLB", "status": "up",   "map": "de_inferno", "players": 7, "maxPlayers": 20, "ping": 42 },
+    { "name": "MLC", "status": "down", "map": null,       "players": 0,  "maxPlayers": 20, "ping": null },
+    { "name": "MCO", "status": "up",   "map": "cs_office", "players": 0,  "maxPlayers": 20, "ping": 61 }
+  ]
+}

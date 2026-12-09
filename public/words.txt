@@ -1,0 +1,124 @@
+# openstrike wordlist: nick components for the identity generator.
+#
+# Single source of truth for every platform (bash launcher, web landing, any
+# server-side tool). Do not reorder or rename entries: the nick is a pure
+# function of (token, this file), so a change here renames everybody's nick.
+#
+# Format contract, used by all parsers:
+#   - one word per line, lowercase ASCII (a-z only), no accents, no spaces
+#   - "#" starts a comment line; blank lines are ignored
+#   - the "# adjectives" section holds exactly 50 words
+#   - the "# animals" section holds exactly 50 words, and comes second
+#   - a parser reads non-comment lines in order: the first 50 are adjectives,
+#     the next 50 are animals. Section markers below are comments for humans
+#     and for the sanity test.
+#
+# Derivation (scripts/meli-identity.sh documents the full contract):
+#   h = FNV-1a 32-bit of the token, truncated to 31 bits after each multiply
+#   adjective index = h % 50
+#   animal    index = (h >> 3) % 50
+#   nick = "<adjective>-<animal>"  (e.g. valiente-lince)
+
+# adjectives
+amable
+astuto
+audaz
+bravo
+breve
+dulce
+eterno
+feliz
+feroz
+fiel
+fiero
+firme
+franco
+fresco
+gallardo
+gentil
+hermoso
+honesto
+humilde
+inquieto
+justo
+leal
+libre
+ligero
+limpio
+listo
+manso
+moderno
+noble
+notable
+nuevo
+osado
+quieto
+radiante
+rapido
+recto
+robusto
+sabio
+salvaje
+sereno
+simple
+sutil
+tenaz
+tranquilo
+valiente
+valioso
+veloz
+verde
+vivo
+voraz
+
+# animals
+abeja
+alpaca
+armadillo
+ballena
+caballo
+camello
+cangrejo
+canguro
+castor
+ciervo
+conejo
+cuervo
+culebra
+erizo
+flamenco
+foca
+ganso
+garza
+gato
+grillo
+guanaco
+hormiga
+jaguar
+jilguero
+koala
+lechuza
+lince
+llama
+lobo
+mariposa
+marta
+mirlo
+mono
+nutria
+oso
+paloma
+panda
+pantera
+pato
+pavo
+perezoso
+pulpo
+puma
+rana
+sapo
+serpiente
+tigre
+topo
+tortuga
+zorro

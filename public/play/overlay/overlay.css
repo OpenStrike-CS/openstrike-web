@@ -1,0 +1,217 @@
+/* MELI - in-game overlay. Same Andes dark tokens as the gate and the
+   landing: one product, three surfaces.
+
+   The root never takes pointer events. Only the bar and an open panel do,
+   so a stray click always lands on the game. */
+
+#ov {
+  position: fixed; inset: 0; z-index: 4;
+  pointer-events: none;
+  font-family: var(--sans); color: var(--ink);
+}
+#ov * { box-sizing: border-box; }
+/* No colour here: an id selector would outrank every class below it and
+   the red of "leave" would come out grey. */
+#ov button { font: inherit; color: var(--ink); }
+#ov button svg { width: 18px; height: 18px; flex: none; }
+
+/* ---- top bar ------------------------------------------------------ */
+
+/* Top right, not top left: the game draws the radar in the top-left
+   corner and it only got bigger with hud_scale. */
+#ov-bar {
+  position: absolute; top: 12px; right: 12px;
+  display: flex; gap: 8px; pointer-events: auto;
+}
+.ov-icon {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  background: rgba(18, 20, 26, .72); border: 1px solid var(--line);
+  border-radius: var(--radius); cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.ov-icon:hover { background: rgba(35, 39, 51, .88); border-color: var(--line-strong); }
+.ov-icon svg { width: 17px; height: 17px; }
+.ov-icon[aria-pressed="true"] { color: var(--accent-ink); }
+
+#ov-chip {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: stretch; overflow: hidden;
+  background: rgba(18, 20, 26, .72); border: 1px solid var(--line);
+  border-radius: var(--radius); backdrop-filter: blur(6px);
+  font-variant-numeric: tabular-nums;
+}
+#ov-chip > * { padding: 7px 14px; display: grid; place-items: center; }
+.ov-side { font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; }
+.ov-side small {
+  display: block; font-size: .62rem; font-weight: 600; letter-spacing: .1em;
+  color: var(--ink-3); text-transform: uppercase;
+}
+#ov-ct { color: var(--accent-ink); }
+#ov-t { color: #ffb37a; }
+#ov-mid {
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  min-width: 130px; text-align: center;
+}
+#ov-map { font-size: .78rem; color: var(--ink-2); }
+#ov-clock { font-size: .95rem; font-weight: 700; font-family: var(--mono); }
+#ov-chip.stale { opacity: .5; }
+
+/* ---- panels ------------------------------------------------------- */
+
+.ov-sheet {
+  position: absolute; inset: 0; pointer-events: auto;
+  background: rgba(8, 9, 12, .82); backdrop-filter: blur(3px);
+  display: grid; place-items: center; padding: 20px;
+  overflow: auto;
+}
+.ov-card {
+  width: min(100%, 440px);
+  background: linear-gradient(180deg, #1d2130 0%, var(--surface) 42%);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px; box-shadow: var(--shadow-2);
+  padding: 0 22px 20px; display: grid; gap: 12px;
+  overflow: hidden;
+}
+/* The sticker bleeds to the card edges and the gradient above fades it
+   into the panel, so the card reads as one surface and not as a picture
+   glued on top of a form. */
+.ov-brand {
+  display: grid; gap: 2px; justify-items: center; text-align: center;
+  margin: 0 -22px 2px; padding: 18px 22px 10px;
+  position: relative;
+}
+.ov-sticker {
+  width: min(100%, 215px); height: auto; display: block;
+  margin: 0 0 6px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55));
+}
+.ov-brand strong { font-size: 1.05rem; letter-spacing: .01em; }
+.ov-kicker {
+  font-size: .64rem; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--accent-ink);
+}
+.ov-rule { height: 1px; background: var(--line); margin-bottom: 2px; }
+
+.ov-primary {
+  width: 100%; min-height: 46px; border: 0; border-radius: var(--radius);
+  background: var(--accent); font-weight: 700; font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+}
+#ov .ov-primary { color: #fff; }
+.ov-primary:hover { background: var(--accent-hover); }
+
+.ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ov-tile {
+  min-height: 68px; display: grid; gap: 6px; place-items: center;
+  padding: 12px 8px; cursor: pointer; font-weight: 600; font-size: .86rem;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius); text-align: center;
+}
+.ov-tile:hover { border-color: var(--line-strong); background: #272c3a; }
+#ov .ov-tile { color: var(--ink); }
+.ov-tile svg { width: 19px; height: 19px; color: var(--accent-ink); }
+
+.ov-me {
+  display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ov-me-name { font-weight: 700; }
+.ov-me-tag {
+  color: var(--ink-2); font-family: var(--mono); font-size: .85rem;
+  margin-left: 6px;
+}
+.ov-me-sub { color: var(--ink-3); font-size: .76rem; }
+
+.ov-quiet {
+  width: 100%; min-height: 42px; border-radius: var(--radius);
+  background: transparent; border: 1px solid var(--line);
+  font-weight: 600; cursor: pointer;
+}
+#ov .ov-quiet, #ov .ov-quiet span { color: var(--danger-ink); }
+.ov-quiet:hover { border-color: var(--danger-ink); }
+
+.ov-back {
+  justify-self: start; background: transparent; border: 0; cursor: pointer;
+  font-size: .82rem; padding: 0;
+}
+#ov .ov-back { color: var(--ink-2); }
+.ov-back:hover { color: var(--ink); }
+
+.ov-field { display: grid; gap: 6px; }
+.ov-field label {
+  font-size: .72rem; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2);
+  display: flex; justify-content: space-between;
+}
+.ov-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* 28 rows do not fit a short viewport, so the list scrolls inside the
+   card while the Volver button stays put. */
+.ov-keys {
+  display: grid; gap: 6px; margin: 0;
+  max-height: min(58vh, 460px); overflow-y: auto;
+  padding-right: 6px;
+}
+.ov-keys > div {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  font-size: .86rem;
+}
+.ov-keys > div:last-child { border-bottom: 0; }
+.ov-keys dt { color: var(--ink-2); margin: 0; }
+.ov-keys dd { margin: 0; font-family: var(--mono); font-size: .8rem; }
+
+.ov-note { margin: 0; font-size: .78rem; color: var(--ink-3); text-align: center; }
+.ov-note.ok { color: var(--accent-ink); }
+
+@media (max-width: 430px) {
+  .ov-grid { grid-template-columns: 1fr; }
+  #ov-chip { top: 56px; }
+}
+
+/* ---- scoreboard ---------------------------------------------------- */
+
+#ov-score {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(1180px, calc(100vw - 48px)); max-height: calc(100vh - 120px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(14, 17, 24, .93); border: 1px solid var(--line-strong);
+  border-radius: 10px; box-shadow: var(--shadow-2);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.sb-head {
+  display: flex; align-items: center; gap: 14px; padding: 14px 22px;
+  background: linear-gradient(90deg, var(--chrome, #0d1526), color-mix(in srgb, var(--accent) 22%, #0d1526));
+  border-bottom: 1px solid var(--line-strong);
+}
+.sb-head img { height: 30px; width: auto; }
+.sb-head strong { font-size: 1.05rem; letter-spacing: .01em; }
+.sb-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 14px 22px 6px; overflow: hidden; }
+.sb-team { min-width: 0; }
+.sb-title {
+  display: flex; align-items: baseline; gap: 10px; padding: 0 8px 6px;
+  border-bottom: 2px solid currentColor;
+}
+.sb-title b { font-size: 1rem; }
+.sb-title span { color: var(--ink-2); font-size: .82rem; font-weight: 400; }
+.sb-title em { margin-left: auto; font-style: normal; font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.sb-ct .sb-title { color: var(--accent-ink); }
+.sb-t .sb-title { color: #ff6b57; }
+.sb-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 64px 70px 34px 34px 46px;
+  align-items: center; gap: 4px; padding: 5px 8px; font-size: .88rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.sb-row > :nth-child(n+3) { text-align: right; }
+.sb-row > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-cols { font-size: .66rem; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); text-transform: uppercase; }
+.sb-state { font-size: .66rem; letter-spacing: .06em; color: var(--ink-3); text-align: right; }
+.sb-money { color: #7ddc7a; }
+.sb-dead { color: var(--ink-3); }
+.sb-dead .sb-money { color: #5f9a5d; }
+.sb-self { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.sb-self > :first-child { color: var(--accent-ink); font-weight: 700; }
+.sb-foot { padding: 8px 30px 14px; font-size: .8rem; color: var(--ink-2); }
+@media (max-width: 760px) { .sb-teams { grid-template-columns: 1fr; } }

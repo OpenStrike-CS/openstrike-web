@@ -1,0 +1,48 @@
+{
+  "id": "default",
+  "name": "OpenStrike",
+  "defaultLocale": "es",
+  "strings": {
+    "es": {
+      "tagline": "Counter-Strike 1.6 en tu navegador",
+      "description": "Counter-Strike 1.6, open source. Se juega en el navegador, nativo en macOS, Linux y Windows."
+    },
+    "en": {
+      "tagline": "Counter-Strike 1.6 in your browser",
+      "description": "Counter-Strike 1.6, open source. Plays in the browser, native on macOS, Linux and Windows."
+    }
+  },
+  "colors": {
+    "--accent": "#1a7fe8",
+    "--accent-hover": "#1569c4",
+    "--accent-ink": "#5aa9ff",
+    "--page": "#0b0e14",
+    "--surface": "#141926",
+    "--surface-2": "#1d2433",
+    "--line": "#273040",
+    "--line-strong": "#3a465c",
+    "--ink": "#eef2f8",
+    "--ink-2": "#9aa7bd",
+    "--ink-3": "#6b7689",
+    "--chrome": "#0d1526",
+    "--chrome-strong": "#16203a",
+    "--on-chrome": "#eef2f8"
+  },
+  "assets": {
+    "logoWide": "assets/logo-wide.png",
+    "logoSquare": "assets/logo-square.png",
+    "favicon": "assets/favicon-180.png",
+    "stickerCT": "assets/sticker-ct.png",
+    "stickerT": "assets/sticker-t.png",
+    "heroSticker": "assets/logo-wide.png"
+  },
+  "links": {
+    "github": "https://github.com/OpenStrike-CS"
+  },
+  "sites": {
+    "OpenStrike-01": "Servidor principal",
+    "OpenStrike-02": "Segundo servidor",
+    "OpenStrike-03": "Tercer servidor",
+    "OpenStrike-04": "Cuarto servidor"
+  }
+}

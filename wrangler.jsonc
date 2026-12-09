@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openstrike-web",
+  "compatibility_date": "2026-12-07",
+  "main": "worker/index.js",
+  "observability": {
+    "enabled": true
+  },
+  // Static shell (public/ + the src/ ES modules) assembled into dist/ by
+  // scripts/build-web.sh. Served from the edge; the worker runs only for
+  // non-asset paths (run_worker_first:false) and proxies them to the backend.
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": false
+  },
+  // Backend origin the worker proxies /api, /ws and heavy /play to. One value
+  // per brand; no code change. Must be reachable with valid TLS (api subdomain
+  // -> droplet, Caddy + Let's Encrypt; created by the server repo's Terraform).
+  "vars": {
+    "API_ORIGIN": "https://api.openstrikecs.com"
+  },
+  // Apex custom domain. Codified so a fresh brand attaches it on deploy. The
+  // deploy token needs Workers Scripts:Edit + the zone's DNS:Edit. The apex
+  // must be free of conflicting A records first (see docs/DEPLOY.md).
+  "routes": [
+    { "pattern": "openstrikecs.com", "custom_domain": true }
+  ]
+}

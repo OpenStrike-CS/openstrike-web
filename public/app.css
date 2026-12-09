@@ -1,0 +1,486 @@
+/* MELI - Counter Strike 1.6 landing: Andes (MercadoLibre) geometry on a dark surface.
+   Dark page, raised cards with a hairline, the theme's chrome colour and
+   the meli blue as the single primary action. Rotation and offset hard
+   shadows are allowed in exactly one place: the sticker accents block near
+   the end of this file, which holds four accents and nothing else.
+   No third-party anything: CSP default-src 'self', system fonts only. */
+
+:root {
+  /* The chrome band: the navbar and anything wearing the brand
+     colour. --on-chrome is the text that sits on it, because --ink is
+     tuned for the page and a band can be any colour at all. Both come
+     from the theme; these are the fallbacks for when none loads. */
+  --chrome: #0d1526;
+  --chrome-strong: #16203a;
+  --on-chrome: #eef2f8;
+  --accent: #1a7fe8;
+  --accent-hover: #1569c4;
+  --accent-ink: #5aa9ff;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --chrome-soft: color-mix(in srgb, var(--chrome) 14%, transparent);
+
+  /* Warn is semantic, not brand. It was the brand yellow by accident,
+     which worked only while the brand happened to be yellow: with a
+     dark navy band the pill went invisible against the page. */
+  --warn: #e8b31a;
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
+  --ok: #00a650;
+  --ok-soft: rgba(0, 166, 80, .16);
+  --ok-ink: #4cd98a;
+  --danger: #f23d4f;
+  --danger-soft: rgba(242, 61, 79, .16);
+  --danger-ink: #ff8a95;
+
+  /* surfaces */
+  --page: #0b0e14;
+  --surface: #141926;
+  --surface-2: #1d2433;
+  --surface-hover: #20242e;
+
+  /* ink */
+  --ink: #eef2f8;
+  --ink-2: #9aa7bd;
+  --ink-3: #6b7689;
+  --line: #273040;
+  --line-strong: #3a465c;
+
+  /* shape. A soft shadow barely reads on dark, so the hairline does the
+     separating and the shadow only adds depth. */
+  --radius: 6px;
+  --radius-lg: 8px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .55);
+  --sticker-shadow: 2px 3px 0 rgba(0, 0, 0, .5);
+
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* A class rule with `display` beats the UA rule for the `hidden` attribute,
+   so `.idmenu-panel { display: grid }` kept the identity dropdown open at
+   load. app.js toggles `hidden` on the panel and on both error lines; this
+   keeps the attribute authoritative. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
+
+.wrap { width: min(1140px, 100% - 40px); margin-inline: auto; }
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--accent); color: #fff;
+  padding: 10px 14px; border-radius: var(--radius);
+  font-weight: 600; text-decoration: none; z-index: 40;
+}
+.skip:focus { left: 12px; top: 12px; }
+
+/* ---- card primitive -------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---- header band ----------------------------------------------------- */
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--chrome);
+}
+.topbar-in { display: flex; align-items: center; gap: 24px; height: 54px; }
+
+.brand {
+  display: inline-flex; align-items: center; gap: 9px;
+  color: var(--on-chrome); text-decoration: none;
+  font-weight: 600; font-size: 1rem; letter-spacing: -.01em;
+  min-width: 0;
+}
+/* The product name comes from config and can be long. It truncates instead
+   of pushing the nav and the identity button out of the band. */
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.nav { display: flex; gap: 22px; margin-left: auto; }
+.nav a {
+  color: var(--on-chrome); text-decoration: none; font-size: .95rem;
+  padding: 4px 0; border-bottom: 2px solid transparent;
+}
+.nav a:hover, .nav a:focus-visible { border-bottom-color: var(--on-chrome); }
+
+.button-play {
+  color: var(--on-chrome); background: transparent; border: 0;
+  font-weight: 600; font-size: .95rem; text-decoration: none;
+  min-height: 34px; padding: 4px 0;
+  border-bottom: 2px solid var(--on-chrome);
+  border-radius: 0;
+}
+.button-play:hover { opacity: .75; }
+
+/* Focus on the chrome band uses --on-chrome: the accent is tuned
+   against the page, and on a band of another colour it can vanish. */
+.topbar a:focus-visible,
+.topbar button:focus-visible { outline: 2px solid var(--on-chrome); outline-offset: 3px; }
+
+/* ---- identity menu --------------------------------------------------- */
+
+.idmenu { position: relative; }
+.idmenu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0;
+  background: transparent; border: 0; border-radius: 50%;
+  cursor: pointer;
+}
+.idmenu-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: .9rem; text-transform: uppercase;
+}
+.idmenu-btn:hover .idmenu-avatar,
+.idmenu.open .idmenu-avatar { background: var(--accent-hover); }
+
+.idmenu-panel {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  width: 300px; z-index: 25;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+  padding: 16px;
+  display: grid; gap: 8px;
+}
+.idmenu-hi { margin: 0 0 4px; color: var(--ink-2); font-size: .9rem; }
+.idmenu-hi strong { color: var(--ink); font-weight: 600; }
+.field-label {
+  display: block; font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2);
+}
+.id-value { font-size: .72rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.tiny-hint { font-size: .75rem; color: var(--ink-2); margin: 2px 0 0; }
+
+/* ---- buttons --------------------------------------------------------- */
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; min-height: 44px; padding: 10px 20px;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--surface-2); color: var(--ink);
+  font: inherit; font-weight: 600; text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+.button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.button:disabled, .button[aria-disabled="true"] {
+  background: var(--surface-2); color: var(--ink-3);
+  border-color: transparent; box-shadow: none; cursor: not-allowed;
+}
+
+.button-primary { background: var(--accent); color: #fff; }
+.button-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.button-ghost {
+  background: transparent; color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.button-ghost:hover:not(:disabled) { background: var(--accent-soft); }
+
+.button-quiet {
+  background: transparent; color: var(--accent-ink);
+  min-height: 32px; padding: 6px 10px; font-size: .9rem;
+}
+.button-quiet:hover:not(:disabled) { background: var(--accent-soft); }
+
+/* ---- hero ------------------------------------------------------------ */
+
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+  gap: 32px; align-items: center;
+  margin: 18px auto 16px; padding: 36px 32px;
+}
+.hero-copy { min-width: 0; }
+.hero-side { display: grid; justify-items: center; }
+.hero-sticker { width: min(100%, 330px); height: auto; }
+
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--ink-2); font-size: .85rem; margin: 0 0 12px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+.hero h1 {
+  font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+  line-height: 1.15; margin: 0 0 12px; max-width: 22ch;
+}
+.lede { color: var(--ink-2); font-size: 1rem; margin: 0 0 24px; max-width: 46ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.tiny { color: var(--ink-2); font-size: .8rem; margin: 14px 0 0; }
+
+/* ---- status strip ---------------------------------------------------- */
+
+.statbar { padding: 20px 32px 16px; margin-bottom: 8px; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px; margin: 0;
+}
+.stats > div { border-left: 1px solid var(--line); padding-left: 16px; }
+.stats > div:first-child { border-left: 0; padding-left: 0; }
+.stats dt {
+  color: var(--ink-2); font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.stats dd {
+  margin: 4px 0 0; font-size: 1.4rem; font-weight: 600;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.statbar .tiny { margin: 14px 0 0; text-align: right; }
+
+/* ---- sections -------------------------------------------------------- */
+
+.section { padding: 24px 0; }
+.section-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.section-head h2 { margin: 0; font-size: 1.3rem; }
+.section-tools { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.section-sub { color: var(--ink-2); margin: 10px 0 18px; max-width: 72ch; }
+
+.pill {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-2); font-size: .76rem; font-weight: 600;
+}
+.pill-soft { color: var(--accent-ink); background: var(--accent-soft); border-color: transparent; }
+.pill-warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+
+/* ---- server grid ----------------------------------------------------- */
+
+.server-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+.server {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px; min-height: 206px;
+  transition: box-shadow .15s ease;
+}
+.server:hover { box-shadow: var(--shadow-2); }
+.server.is-soon { box-shadow: none; background: var(--surface); }
+.server.is-soon:hover { box-shadow: none; }
+.server.is-down .server-meta { color: var(--danger-ink); }
+.server.is-down .server-meta,
+.server.is-soon .server-meta { margin: auto 0; }
+
+.server-top { display: flex; align-items: flex-start; gap: 10px; }
+.server-id { min-width: 0; }
+.flag-defs { position: absolute; width: 0; height: 0; }
+.flag {
+  width: 26px; height: 18px; flex: none; margin-top: 1px;
+  border-radius: 2px; box-shadow: 0 0 0 1px var(--line);
+}
+.league {
+  display: block; font-size: .72rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+  white-space: nowrap;
+}
+.server-region { margin: 1px 0 0; font-size: .95rem; font-weight: 600; color: var(--ink); }
+
+.status {
+  margin-left: auto; flex: none;
+  font-size: .68rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .05em;
+  padding: 3px 8px; border-radius: 999px;
+  white-space: nowrap;
+}
+.status.up { background: var(--ok-soft); color: var(--ok-ink); }
+.status.down { background: var(--danger-soft); color: var(--danger-ink); }
+.server.is-soon .status.down { background: var(--surface-2); color: var(--ink-2); }
+
+.server-map { font-family: var(--mono); font-size: .82rem; margin: 0; color: var(--ink-2); }
+.map-timer { color: var(--ink-3); }
+.server-meta { color: var(--ink-2); font-size: .85rem; margin: 0; }
+.server-players {
+  margin: 0; font-size: 1.4rem; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.server-players small {
+  font-size: .7rem; font-weight: 600;
+  color: var(--accent-ink); background: var(--accent-soft);
+  border-radius: 999px; padding: 2px 8px;
+}
+
+.server-play { width: 100%; min-height: 36px; padding: 6px 12px; font-size: .9rem; margin-top: auto; }
+.server-play + .connect-row { margin-top: 10px; }
+
+.connect-row {
+  display: flex; align-items: center; gap: 8px; margin-top: auto;
+  padding-top: 10px; border-top: 1px solid var(--line);
+}
+.connect {
+  flex: 1; min-width: 0; font-size: .76rem; color: var(--ink-2);
+  line-height: 1.3;
+}
+.copy {
+  flex: none; min-height: 32px; padding: 5px 10px;
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--accent-ink);
+  font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: background-color .15s ease;
+}
+.copy:hover { background: var(--accent-soft); }
+.copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- ranking --------------------------------------------------------- */
+
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+.tab {
+  min-height: 32px; padding: 5px 14px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2);
+  font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.tab:hover { color: var(--accent-ink); border-color: var(--accent); }
+.tab.active {
+  background: var(--accent-soft); color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tab.disabled, .tab:disabled {
+  opacity: .4; cursor: not-allowed; pointer-events: none;
+  color: var(--ink-2); border-color: var(--line); background: var(--surface);
+}
+
+.table-wrap { overflow-x: auto; padding: 4px; }
+.ranking { width: 100%; border-collapse: collapse; min-width: 520px; }
+.ranking th, .ranking td { padding: 11px 16px; text-align: left; }
+.ranking th {
+  color: var(--ink-2); font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
+  border-bottom: 1px solid var(--line);
+}
+.ranking td {
+  border-bottom: 1px solid var(--line); color: var(--ink);
+  font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+.ranking tr:last-child td { border-bottom: 0; }
+.ranking tbody tr:hover { background: var(--surface-hover); }
+.ranking .rank { color: var(--ink-2); width: 56px; font-weight: 600; }
+.rank-badge { display: inline-block; }
+.ranking .nick { font-weight: 600; }
+.ranking .num { font-family: var(--mono); font-size: .85rem; }
+
+/* ---- downloads ------------------------------------------------------- */
+
+.download-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.download-card { padding: 20px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.download-card .os { font-weight: 600; font-size: 1.05rem; color: var(--ink); }
+.download-card p { color: var(--ink-2); margin: 0 0 10px; font-size: .85rem; }
+.download-card .button { width: 100%; margin-top: auto; }
+
+/* ---- footer ---------------------------------------------------------- */
+
+.footer {
+  background: var(--surface); border-top: 1px solid var(--line);
+  margin-top: 24px; padding: 20px 0 32px;
+}
+.footer-in { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; color: var(--ink-2); font-size: .85rem; }
+.footer-in strong { color: var(--ink); font-weight: 600; }
+.footer-in span:last-child { margin-left: auto; font-family: var(--mono); }
+
+/* ---- sticker accents (BEGIN) ----------------------------------------
+   The only rules in this file allowed to rotate or to cast an offset hard
+   shadow. Four accents and no more: the brand, the hero art, the league
+   tag on a server card, and the badge on the ranking leader. Cards, 
+   buttons, chips and tabs stay square to the grid. */
+
+.hero-sticker {
+  transform: rotate(-3deg);
+  filter: drop-shadow(9px 11px 0 rgba(255, 230, 0, .16));
+}
+.league.sticker-tag {
+  display: inline-block;
+  background: var(--chrome); color: var(--on-chrome);
+  border-radius: 5px; padding: 1px 7px;
+  transform: rotate(-2.5deg);
+  box-shadow: var(--sticker-shadow);
+}
+.ranking .top1 .rank-badge {
+  display: inline-block;
+  background: var(--chrome); color: var(--on-chrome);
+  border-radius: 5px; padding: 0 7px;
+  transform: rotate(-4deg);
+  box-shadow: var(--sticker-shadow);
+}
+
+/* ---- sticker accents (END) ------------------------------------------- */
+
+/* ---- helpers --------------------------------------------------------- */
+
+.mono { font-family: var(--mono); }
+.hint { color: var(--ink-2); font-size: .9rem; }
+.error { color: var(--danger); }
+kbd {
+  font-family: var(--mono); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 1px 6px; font-size: .85em;
+}
+code { font-family: var(--mono); }
+.text-input {
+  width: 100%; min-height: 40px; padding: 8px 12px;
+  background: var(--page); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); font: inherit;
+}
+.text-input::placeholder { color: var(--ink-3); }
+.text-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---- responsive ------------------------------------------------------ */
+
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; padding: 28px 24px; }
+  .hero-side { order: -1; }
+  .hero-sticker { width: min(100%, 280px); }
+  .statbar { padding: 18px 24px 14px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .server-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .download-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 620px) {
+  .nav { display: none; }
+  .topbar-in { gap: 10px; }
+  .brand { font-size: .82rem; }
+  .nav, .idmenu, .button-play { flex: none; }
+  .button-play { margin-left: auto; }
+  .server-grid { grid-template-columns: 1fr; }
+  .crumbs li:not(:last-child) { display: none; }
+  .crumbs li:last-child::before { content: none; }
+  .footer-in span:last-child { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Empty ranking: the 15 positions are drawn so the table has its real
+   shape from the first visit, but they must never read as results. */
+.ranking tr.empty td { color: var(--ink-3); }
+.ranking tr.empty .rank-badge { opacity: .45; }
+.ranking tr.empty .nick { font-style: italic; }

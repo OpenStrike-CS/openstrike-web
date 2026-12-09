@@ -1,0 +1,27 @@
+# Agent harness configuration, written by harness/install.sh.
+# Local setup, not part of the repo.
+.claude/
+.opencode/
+
+# Build output and anything pulled in to run the real client. The
+# gates fail if these are ever committed, so this is the first line of
+# defence rather than the only one.
+node_modules/
+*.wasm
+*.so
+*.zip
+*.pk3
+*.bsp
+*.wad
+*.tar.zst
+
+.DS_Store
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+/dist
+/.wrangler

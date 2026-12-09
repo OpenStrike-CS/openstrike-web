@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es" data-theme-default="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<meta name="theme-color" content="#ffe600">
+<link rel="icon" type="image/png" href="/themes/default/assets/favicon-180.png">
+<link rel="apple-touch-icon" href="/themes/default/assets/favicon-180.png">
+<title>OpenStrike CS</title>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/src/app/landing.js"></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#servidores" data-i18n="skipToContent">Saltar al contenido</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="OpenStrike, inicio">
+      <span class="brand-name" id="product-name" data-theme-text="name">OpenStrike</span>
+    </a>
+
+    <nav class="nav" aria-label="Secciones">
+      <a href="#servidores">Servidores</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#descargas">Descargas</a>
+    </nav>
+
+    <a class="button-play" href="/play/">Jugar</a>
+
+    <div class="idmenu" id="idmenu">
+      <button class="idmenu-btn" id="idmenu-btn" type="button" aria-expanded="false" aria-controls="idmenu-panel" aria-label="Tu identidad">
+        <span class="idmenu-avatar" aria-hidden="true" id="idmenu-avatar">?</span>
+      </button>
+      <div class="idmenu-panel" id="idmenu-panel" hidden>
+        <p class="idmenu-hi">Hola, <strong id="idmenu-nick">…</strong></p>
+        <label class="field-label" for="nick">Nick</label>
+        <input id="nick" class="text-input" type="text" maxlength="32"
+               autocomplete="off" spellcheck="false" placeholder="player">
+        <span class="field-label">Tu identificador</span>
+        <code id="player-id" class="mono id-value"></code>
+        <p class="hint tiny-hint">Elegí el nick que quieras: el identificador es
+          tuyo y no cambia. Se guarda en este navegador. Sin cuenta, sin tracking.</p>
+        <button id="reset-identity" type="button" class="button button-quiet">Reset identidad</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Flags as inline symbols: the CSP forbids a third-party image and flag
+     emoji do not render as flags on Windows. Simplified at 24x16. -->
+<svg class="flag-defs" aria-hidden="true" hidden>
+  <symbol id="flag-MLB" viewBox="0 0 24 16">
+    <rect width="24" height="16" fill="#009b3a"/>
+    <path d="M12 2 22 8 12 14 2 8Z" fill="#fedf00"/>
+    <circle cx="12" cy="8" r="3.4" fill="#002776"/>
+  </symbol>
+  <symbol id="flag-MLA" viewBox="0 0 24 16">
+    <rect width="24" height="16" fill="#74acdf"/>
+    <rect y="5.33" width="24" height="5.34" fill="#ffffff"/>
+    <circle cx="12" cy="8" r="1.9" fill="#f6b40e"/>
+  </symbol>
+  <symbol id="flag-MLC" viewBox="0 0 24 16">
+    <rect width="24" height="8" fill="#ffffff"/>
+    <rect y="8" width="24" height="8" fill="#d52b1e"/>
+    <rect width="8" height="8" fill="#0039a6"/>
+    <path d="M4 1.9 4.86 4.45 7.55 4.45 5.37 6.05 6.2 8.6 4 7.05 1.8 8.6 2.63 6.05 0.45 4.45 3.14 4.45Z" fill="#ffffff"/>
+  </symbol>
+  <symbol id="flag-MCO" viewBox="0 0 24 16">
+    <rect width="24" height="16" fill="#fcd116"/>
+    <rect y="8" width="24" height="4" fill="#003893"/>
+    <rect y="12" width="24" height="4" fill="#ce1126"/>
+  </symbol>
+</svg>
+
+<main id="top">
+
+  <section class="hero card wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Comunidad de CS 1.6 Open Source, 10 vs 10</span></p>
+      <h1 data-i18n="hero.title">Entrá, jugá. Sin vueltas.</h1>
+      <p class="lede" id="tagline" data-theme-text="tagline">Counter-Strike 1.6, self-hosted, hardenizado, sin logs, privado y anónimo.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="/play/">Jugar desde el navegador</a>
+        <a class="button button-ghost" href="#descargas">Descargar el cliente</a>
+      </div>
+      <p class="tiny" id="hero-note" data-i18n="hero.note">Jugá desde el navegador sin instalar nada. Si te motivás también podés jugarlo nativo: bajate el código del cliente, está listo para que lo revises y para jugar en tu Mac, Linux o Windows.</p>
+    </div>
+
+    <div class="hero-side">
+      <!-- The hero art is the theme's to choose, so it has its own key
+           rather than borrowing the CT sticker. width/height reserve
+           space before it loads and match the default theme; a theme
+           with a different shape still renders correctly, because the
+           CSS sets height:auto and the real image wins. -->
+      <img class="hero-sticker" src="/themes/default/assets/logo-wide.png"
+           data-theme-asset="heroSticker" alt="" width="1000" height="496">
+    </div>
+  </section>
+
+  <aside class="statbar card wrap" aria-label="Estado de la red">
+    <dl class="stats">
+      <div><dt>Conectados</dt><dd id="stat-online">—</dd></div>
+      <div><dt>Bots en partida</dt><dd id="stat-bots">—</dd></div>
+      <div><dt>Sites</dt><dd id="stat-leagues">4</dd></div>
+      <div><dt>Partidas jugadas</dt><dd id="stat-matches">—</dd></div>
+    </dl>
+    <p class="tiny" id="stat-updated" data-i18n="servers.updating">Actualizando…</p>
+  </aside>
+
+  <section class="section wrap" id="servidores" aria-labelledby="servers-heading">
+    <div class="section-head">
+      <h2 id="servers-heading">Servidores</h2>
+    </div>
+    <p class="section-sub">
+      Cuatro sites, siempre 10 vs 10. Los bots ocupan los lugares libres y
+      se van cuando entra un jugador: el slot humano siempre tiene prioridad.
+      Por ahora los cuatro juegan en el mismo servidor, así que los números
+      de arriba cuentan una sola partida.
+    </p>
+    <div id="server-grid" class="server-grid"></div>
+    <p id="servers-error" class="hint error" hidden>No se pudo cargar la lista de servidores.</p>
+    <p class="tiny">Para entrar con el juego instalado: consola con <kbd>~</kbd> y
+      <code class="mono">connect IP:PUERTO</code>.</p>
+  </section>
+
+  <section class="section wrap" id="ranking" aria-labelledby="ranking-heading">
+    <div class="section-head">
+      <h2 id="ranking-heading">Ranking</h2>
+    </div>
+    <p class="section-sub">
+      Global y por site. Puntos = 2·K + 1·A - 1·M: los bots no suman ni
+      restan. Las 15 posiciones están libres: nadie puntuó todavía.
+    </p>
+    <div class="tabs" id="ranking-tabs" role="tablist" aria-label="Ranking por site"></div>
+    <div class="table-wrap card">
+      <table class="ranking">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Jugador</th>
+            <th scope="col">Puntos</th>
+            <th scope="col">Partidas</th>
+            <th scope="col">K</th>
+            <th scope="col">M</th>
+            <th scope="col">K/D</th>
+          </tr>
+        </thead>
+        <tbody id="ranking-body"></tbody>
+      </table>
+    </div>
+    <p id="ranking-error" class="hint error" hidden>El ranking no está disponible.</p>
+  </section>
+
+  <section class="section wrap" id="descargas" aria-labelledby="download-heading">
+    <div class="section-head">
+      <h2 id="download-heading">Descargas</h2>
+      <a class="pill" href="https://github.com/OpenStrike-CS" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p class="section-sub">
+      Los binarios nativos se publican en GitHub. Por ahora cada botón
+      lleva al cliente de esa plataforma en el repo.
+    </p>
+    <div class="download-grid">
+      <article class="download-card card">
+        <span class="os">Windows &middot; x86</span>
+        <a class="button button-ghost" href="https://github.com/OpenStrike-CS/openstrike-clients/tree/main/targets/windows"
+           target="_blank" rel="noopener" data-i18n="download.cta">Descargar</a>
+      </article>
+      <article class="download-card card">
+        <span class="os">macOS &middot; arm64</span>
+        <a class="button button-ghost" href="https://github.com/OpenStrike-CS/openstrike-clients/tree/main/targets/macos"
+           target="_blank" rel="noopener" data-i18n="download.cta">Descargar</a>
+      </article>
+      <article class="download-card card">
+        <span class="os">Linux &middot; amd64</span>
+        <a class="button button-ghost" href="https://github.com/OpenStrike-CS/openstrike-clients/tree/main/targets/linux"
+           target="_blank" rel="noopener" data-i18n="download.cta">Descargar</a>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span><a href="https://github.com/OpenStrike-CS" target="_blank" rel="noopener"><strong id="footer-brand" data-theme-text="name">OpenStrike</strong></a></span>
+    <span id="site-domain"></span>
+  </div>
+</footer>
+</body>
+</html>
