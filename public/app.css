@@ -213,7 +213,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
 }
 .hero-copy { min-width: 0; }
 .hero-side { display: grid; justify-items: center; }
-.hero-sticker { width: min(100%, 330px); height: auto; }
+.hero-sticker { width: min(100%, 396px); height: auto; }
 
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
@@ -455,7 +455,7 @@ code { font-family: var(--mono); }
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; padding: 28px 24px; }
   .hero-side { order: -1; }
-  .hero-sticker { width: min(100%, 280px); }
+  .hero-sticker { width: min(100%, 336px); }
   .statbar { padding: 18px 24px 14px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .server-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
