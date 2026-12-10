@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="es" data-theme-default="default"
       data-modules-build="2026-12-08-client-1f261dc"
-      data-content-url="/play/gamedata.zip?v=20261208b"
+      data-modules-url="https://pub-81a24419f21c4fc7970104b05d7f7ab9.r2.dev/browser/modules/2026-12-08-client-1f261dc/"
+      data-content-url="https://pub-81a24419f21c4fc7970104b05d7f7ab9.r2.dev/browser/gamedata.zip?v=20261208b"
       data-asset-cache="openstrike-assets-v1"
       data-server-addr="10.27.0.1:27015">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws: wss:; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' ws: wss: https://pub-81a24419f21c4fc7970104b05d7f7ab9.r2.dev; img-src 'self' data:">
 <meta name="theme-color" content="#12141a">
 <link rel="icon" type="image/png" href="/themes/default/assets/favicon-180.png">
 <link rel="apple-touch-icon" href="/themes/default/assets/favicon-180.png">
@@ -35,7 +36,7 @@
   <canvas id="canvas" width="1280" height="720"></canvas>
   <p id="lock-hint" hidden><span data-i18n="play.lockHintBefore">Clic en la pantalla para capturar el mouse · </span><kbd>Esc</kbd><span data-i18n="play.lockHintAfter"> lo suelta</span></p>
 
-  <div id="gate">
+  <div id="gate" hidden>
     <div class="panel">
       <button id="clear-cache" class="icon-button" type="button"
               aria-label="Limpiar caché" data-tip="Limpiar caché">

@@ -82,11 +82,17 @@ export function boot(config) {
      visit; the select writes it only when the player chooses. */
   if (!site) site = order[0] || "";
 
+  /* The page ships #gate hidden. While the theme, the locale table and
+     the wordlist are loading there is no state to show, and painting
+     the bare panel (sticker, hint, cache button) is the dead frame this
+     removes. Reveal it here, at the moment boot picks a state; the
+     catch in play-entry.js arrives through this same function. */
   /* The dead end that is left: no nick, or a deployment with no rooms
      at all. Identity belongs to the landing and a theme with no rooms
      has nothing to join, so neither is fixable from here. */
   if (!site || !nick) {
     el.pick.hidden = false;
+    el.gate.hidden = false;
     return;
   }
 
@@ -101,6 +107,7 @@ export function boot(config) {
   buildSiteSelect();
   markOfflineSites();
   el.ready.hidden = false;
+  el.gate.hidden = false;
 
   let engine = null;
   let started = false;
@@ -272,7 +279,7 @@ export function boot(config) {
       await Promise.all(
         Object.entries(ENGINE_MODULES).map(async ([dest, file]) => {
           libs[dest] = await cachedBytes(
-            config.assetCache, `/play/${file}?v=${config.modulesBuild}`
+            config.assetCache, `${config.modulesUrl}${file}?v=${config.modulesBuild}`
           );
         })
       );
@@ -288,7 +295,7 @@ export function boot(config) {
       const em = await window.Xash3D({
         canvas: el.canvas,
         websocket: { url: relay, subprotocol: "binary" },
-        locateFile: (file) => `/play/${file}`,
+        locateFile: (file) => `${config.modulesUrl}${file}`,
         print: (line) => {
           console.log("[xash]", line);
           const m = /Server issued disconnect\. Reason: (.*)/.exec(line)
