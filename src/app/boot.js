@@ -283,6 +283,53 @@ export function boot(config) {
     rejoining = true;
   }
 
+  // ---- the game socket --------------------------------------------------
+
+  /* The relay socket the engine opened, as seen from the page.
+   *
+   * Down here the boot has no handle on the socket: the emscripten net glue
+   * creates it from inside the engine, well after boot.js runs. But the page
+   * can wrap window.WebSocket before callMain, and at that point the engine
+   * has not opened its socket yet, so the wrapper sees it. Counting only the
+   * URLs that carry /ws/game/ keeps any other socket the page grows later
+   * out of the numbers.
+   *
+   * A rejoin from the menu reuses the very socket the first join opened: a
+   * reconnect over it produces a fresh handshake plus sustained traffic
+   * (getchallenge, connect, challenge, 'B' accept, netchan), tens of
+   * datagrams within seconds. That is why this counter is the real success
+   * signal for a rejoin -- the client dll is already loaded from the first
+   * join, so its addresses say nothing new.
+   *
+   * Wrapping once is enough and idempotent: a second wrap would count every
+   * datagram twice and make the threshold meaningless. */
+  let gameSocket = null;   // { down, bytes, baseline }
+
+  function trackGameSocket() {
+    if (gameSocket) return;
+    const OrigWS = window.WebSocket;
+    if (!OrigWS) return;
+    window.WebSocket = function (url, protocols) {
+      const ws = protocols !== undefined ? new OrigWS(url, protocols) : new OrigWS(url);
+      if (String(url).includes("/ws/game/")) {
+        gameSocket = { down: 0, bytes: 0, baseline: null };
+        ws.addEventListener("message", (e) => {
+          if (!gameSocket) return;
+          gameSocket.down += 1;
+          gameSocket.bytes += (e.data && e.data.size) || (e.data && e.data.byteLength) || 0;
+        });
+      }
+      return ws;
+    };
+    // The engine may feature-detect on WebSocket itself; the wrapper has to
+    // answer those reads the same way the real constructor does.
+    window.WebSocket.prototype = OrigWS.prototype;
+    window.WebSocket.CONNECTING = OrigWS.CONNECTING;
+    window.WebSocket.OPEN = OrigWS.OPEN;
+    window.WebSocket.CLOSING = OrigWS.CLOSING;
+    window.WebSocket.CLOSED = OrigWS.CLOSED;
+  }
+
   // ---- the join watchdog ------------------------------------------------
 
   /* The page cannot see the engine's screen, and this build does not
@@ -292,15 +339,22 @@ export function boot(config) {
 
      The rule for the web is that this never happens: a join ends either
      in a match or back at the gate with an error. The watchdog is that
-     guarantee, independent of stdout. It polls the two signals that only
-     exist after a real join -- the game client dll loaded, and a
-     plausible match on the scoreboard -- and gives up at 30 s without
-     either.
+     guarantee, independent of stdout.
+
+     The first join and a rejoin do not share success signals. On the first
+     join the game client dll loading and a plausible scoreboard are the
+     signs that the engine got past its menu. On a rejoin the dll is loaded
+     from the first join already, so the tap is true from the start and
+     says nothing; the socket is the honest signal there.
 
      A timeout chain rather than an interval keeps a single handle, which
      is the only thing the cleanup points have to cancel. */
   const WATCHDOG_POLL_MS = 2000;
   const WATCHDOG_GIVE_UP_MS = 30000;
+  /* A live handshake is tens of frames. The server's reject is a single
+     '9' datagram, so anything under a few frames is still a failed join;
+     3 separates noise from a real exchange without waiting a full poll. */
+  const WATCHDOG_REJOIN_FRAMES = 3;
 
   function clearJoinWatchdog() {
     if (joinWatchdog === null) return;
@@ -308,13 +362,22 @@ export function boot(config) {
     joinWatchdog = null;
   }
 
-  function armJoinWatchdog() {
+  function armJoinWatchdog(mode = "first") {
     clearJoinWatchdog();
     let waited = 0;
+    /* Frames received since the rejoin started. The baseline is taken right
+       after exec(connect), so it measures this attempt even though the
+       socket itself is the one from the first join. */
+    const socketMoved = () => Boolean(
+      mode === "rejoin"
+      && gameSocket && gameSocket.baseline
+      && gameSocket.down - gameSocket.baseline.down >= WATCHDOG_REJOIN_FRAMES
+    );
     const tick = () => {
       joinWatchdog = null;
-      if ((clientTap && clientTap.addresses()) || plausible(readMatch())) {
-        return;   // past the modules, or already in a match: it worked
+      const tapped = mode === "first" && clientTap && clientTap.addresses();
+      if (tapped || plausible(readMatch()) || socketMoved()) {
+        return;   // past the modules, in a match, or a real handshake happened
       }
       waited += WATCHDOG_POLL_MS;
       if (waited < WATCHDOG_GIVE_UP_MS) {
@@ -349,6 +412,9 @@ export function boot(config) {
   // ---- joining ---------------------------------------------------------
 
   async function join() {
+    /* Before either branch: the recorder has to wrap WebSocket before the
+       engine opens its own, and both branches may start or reuse it. */
+    trackGameSocket();
     if (rejoining) {
       /* After a recovery the runtime has been through a failed main
          menu; a connect over it is not safe. Reload instead: the modules
@@ -364,9 +430,17 @@ export function boot(config) {
       el.gate.hidden = true;
       attachOverlay();
       window.MeliOverlay.exec(`connect ${config.serverAddr}`);
+      /* The rejoin runs over the socket the first join left behind, so the
+         baseline is where that socket stands now. Frames after this point
+         are the reconnect's; before it, they are the previous session's.
+         No socket (or none yet) leaves baseline null, and the watchdog for
+         this branch then waits on the scoreboard alone. */
+      if (gameSocket) {
+        gameSocket.baseline = { down: gameSocket.down, bytes: gameSocket.bytes };
+      }
       // A retry that fails silently must not leave the player in the
       // main menu either.
-      armJoinWatchdog();
+      armJoinWatchdog("rejoin");
       return;
     }
     if (started) return;
@@ -494,7 +568,7 @@ export function boot(config) {
 
       // Armed before the engine starts, so a join that goes nowhere is
       // caught even when nothing reaches print(): see armJoinWatchdog.
-      armJoinWatchdog();
+      armJoinWatchdog("first");
       em.callMain(engineArgs({
         size,
         hudScale: hudScale(window.innerWidth, get(KEYS.hudSize)),
