@@ -13,6 +13,7 @@ import { translator, negotiate } from "../core/i18n.js";
 import { pickLocale, assetUrl } from "../core/theme/resolve.js";
 import { installVoiceAnonymizer } from "../adapters/voice/anonymizer.js";
 import { get, KEYS } from "../adapters/storage.js";
+import { ensureIdentity, fetchWords } from "../adapters/identity.js";
 import { parseVoice } from "../core/voice/settings.js";
 import { startBeacon } from "../adapters/beacon.js";
 
@@ -37,6 +38,7 @@ function settings() {
   const read = (name, fallback) => el.getAttribute(name) || fallback;
   return {
     modulesBuild: read("data-modules-build", "dev"),
+    modulesUrl: read("data-modules-url", "/play/"),
     contentUrl: read("data-content-url", "/play/gamedata.zip"),
     assetCache: read("data-asset-cache", "openstrike-assets-v1"),
     serverAddr: read("data-server-addr", "10.27.0.1:27015")
@@ -47,7 +49,7 @@ async function start() {
   const requested = new URLSearchParams(location.search).get("lang");
   const themeId = document.documentElement.getAttribute("data-theme-default") || "default";
 
-  const [loaded, table] = await Promise.all([
+  const [loaded, table, words] = await Promise.all([
     loadTheme(themeId, (m, d) => console.warn(`[theme] ${m}`, d ?? "")),
     (async () => {
       const locale = requested && LOCALES.includes(requested) ? requested : null;
@@ -61,7 +63,10 @@ async function start() {
       }));
       void locale;
       return Object.fromEntries(entries);
-    })()
+    })(),
+    // The wordlist for the auto-generated nick, fetched alongside the theme
+    // so identity costs no extra serial round-trip.
+    fetchWords()
   ]);
 
   const prefs = { requested };
@@ -88,9 +93,9 @@ async function start() {
      does not change afterwards: no crossfade, no rotation. */
   const logoImg = document.getElementById("play-logo");
   if (logoImg) {
-    // CT is out of the pool until a clean CT sticker (no white spray smudge)
-    // ships; the T sticker is the clean one, so the gate only shows it.
-    const stickers = [window.__openstrikeAssets.stickerT]
+    // Both team stickers are clean, so the gate picks one at random: the
+    // visitor sees the T sticker on some loads and the CT sticker on others.
+    const stickers = [window.__openstrikeAssets.stickerCT, window.__openstrikeAssets.stickerT]
       .filter(Boolean);
     if (stickers.length) {
       logoImg.src = stickers[Math.floor(Math.random() * stickers.length)];
@@ -105,6 +110,12 @@ async function start() {
   for (const el of document.querySelectorAll("[data-i18n]")) {
     el.textContent = t(el.getAttribute("data-i18n"));
   }
+
+  // A visitor who came straight to /play/ (shared link, incognito) has no
+  // stored identity yet. Generate it the same way the landing would, so the
+  // gate goes straight to "Entrar al servidor" instead of a dead-end screen.
+  // Synchronous: the wordlist was fetched above, in parallel with the theme.
+  ensureIdentity(words);
 
   // boot() takes a flat string map rather than the translator, so it
   // stays a function of its arguments and nothing else.

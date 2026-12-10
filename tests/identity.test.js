@@ -4,6 +4,9 @@ import {
   cleanNick, cleanTag, cleanSite, playerName, NAME_MAX,
   normaliseSites, siteOrder
 } from "../src/core/identity/player.js";
+import {
+  newId, tagFromToken, parseWords, nickFromToken
+} from "../src/core/identity/generate.js";
 
 /* The four sites a four-room deployment has. They live in that theme's
    theme.json now, not in the code: a stranger's OpenStrike server has
@@ -99,4 +102,111 @@ test("a site list is a deployment's own, and arrives untrusted", () => {
 
   // And the result is frozen, so a caller cannot add a room at runtime.
   assert.throws(() => { normaliseSites(one).SNEAK = "x"; }, TypeError);
+});
+
+/* The generator's pure half. Every case below is a function of its
+   arguments, so none of them needs a mock: the network and storage read
+   that feeds these lives in adapters/identity.js and is not tested here. */
+
+const ADJECTIVES = Array.from({ length: 50 }, (_, i) => `adj${i}`);
+const ANIMALS = Array.from({ length: 50 }, (_, i) => `animal${i}`);
+
+function wordlistBody(adjectives = ADJECTIVES, animals = ANIMALS) {
+  return [
+    "# openstrike wordlist: nick components.",
+    "#",
+    "# adjectives",
+    ...adjectives,
+    "#",
+    "# animals",
+    ...animals
+  ].join("\n");
+}
+
+// The same FNV-1a the generator uses, over the bare token. The test needs
+// it to prove the tag is not this hash: domain separation is the whole
+// reason a tag can be shown where the token cannot.
+function fnv1aDirect(token) {
+  const lower = String(token).toLowerCase();
+  let h = 18652613;
+  for (let i = 0; i < lower.length; i++) {
+    h = (Math.imul(h ^ lower.charCodeAt(i), 16777619) & 0x7FFFFFFF);
+  }
+  return h;
+}
+
+function base36(value, chars) {
+  const digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  let h = value;
+  let out = "";
+  for (let i = 0; i < chars; i++) {
+    out = digits.charAt(h % 36) + out;
+    h = Math.floor(h / 36);
+  }
+  return out;
+}
+
+test("a wordlist is fifty adjectives then fifty animals", () => {
+  // Real files are indented, padded with blanks and carry comments between
+  // sections. None of that is a word, and the order is the contract.
+  const body = [
+    "# openstrike wordlist: nick components.",
+    "#",
+    "# adjectives",
+    ...ADJECTIVES.flatMap((w, i) => (i % 10 === 0 ? ["", `  ${w}\t`] : [w])),
+    "#",
+    "# a comment between sections is not a word",
+    "# animals",
+    ...ANIMALS.flatMap((w, i) => (i % 7 === 0 ? ["", w] : [w])),
+    ""
+  ].join("\n");
+
+  assert.deepEqual(parseWords(body), { adjectives: ADJECTIVES, animals: ANIMALS });
+});
+
+test("a section with fewer than fifty words rejects the wordlist", () => {
+  // Half a wordlist would make a nick the landing cannot reproduce, so it
+  // is no wordlist at all: the caller keeps the typed nick instead.
+  assert.equal(parseWords(wordlistBody(ADJECTIVES.slice(1))), null);
+  assert.equal(parseWords(wordlistBody(ADJECTIVES, ANIMALS.slice(0, 49))), null);
+  assert.equal(parseWords(""), null);
+  assert.equal(parseWords("# adjectives\n# animals"), null);
+});
+
+test("a nick is deterministic and shaped adjective-animal", () => {
+  const words = parseWords(wordlistBody());
+  const token = "0123456789abcdef0123456789abcdef";
+  const nick = nickFromToken(token, words);
+
+  // Same token, same nick: this is what lets the landing, /play/ and the
+  // AMXX plugin agree without talking to each other.
+  assert.equal(nickFromToken(token, words), nick);
+
+  const parts = nick.split("-");
+  assert.equal(parts.length, 2, nick);
+  assert.ok(words.adjectives.includes(parts[0]), parts[0]);
+  assert.ok(words.animals.includes(parts[1]), parts[1]);
+});
+
+test("a tag is six base36 characters behind a hash", () => {
+  const token = "0123456789abcdef0123456789abcdef";
+  const tag = tagFromToken(token);
+
+  assert.match(tag, /^#[0-9A-Z]{6}$/);
+  assert.equal(tagFromToken(token), tag);
+
+  // The prefix is not decoration: hashing the bare token would render the
+  // token's own bits into the tag, which is a ban signal.
+  assert.notEqual(tag, "#" + base36(fnv1aDirect(token), 6));
+
+  // Case does not matter, because the hash lowercases first.
+  assert.equal(tagFromToken(token.toUpperCase()), tag);
+});
+
+test("an id is 128 bits of lowercase hex", () => {
+  const id = newId();
+  assert.match(id, /^[0-9a-f]{32}$/);
+  assert.equal(id.length, 32);
+  // Two ids do not collide: the source is the platform CSPRNG, not a counter.
+  assert.notEqual(newId(), id);
 });
