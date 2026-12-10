@@ -127,6 +127,7 @@ async function start() {
     strings: {
       play: t("play.play"),
       rejoin: t("play.rejoin"),
+      retry: t("play.retry"),
       downloadingEngine: t("play.downloadingEngine"),
       loadingEngine: t("play.loadingEngine"),
       loadingAssets: t("play.loadingAssets"),

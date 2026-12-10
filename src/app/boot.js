@@ -51,7 +51,8 @@ export function boot(config) {
     pct: document.getElementById("pct"),
     barFill: document.getElementById("bar-fill"),
     bar: document.querySelector(".bar"),
-    detail: document.getElementById("detail")
+    detail: document.getElementById("detail"),
+    joinError: document.getElementById("join-error")
   };
   const t = (key) => config.strings[key] ?? key;
 
@@ -112,6 +113,11 @@ export function boot(config) {
   let engine = null;
   let started = false;
   let rejoining = false;
+  /* Set by the watchdog when it had to recover from a join that never
+     got anywhere. join() reads it to decide between reconnecting over
+     the live runtime and starting the page over. */
+  let failedJoin = false;
+  let joinWatchdog = null;
 
   // ---- the site picker ------------------------------------------------
 
@@ -180,6 +186,22 @@ export function boot(config) {
     el.status.classList.toggle("error", isError);
   }
 
+  /* The same message, where the player can actually read it.
+   *
+   * #status lives inside #progress, and every path that ends at the gate
+   * with an error hides #progress, so the error went out of sight exactly
+   * when it mattered. #join-error is the copy inside #ready, next to the
+   * button that acts on it. textContent, never innerHTML: the print
+   * matcher quotes whatever the engine printed. */
+  function showJoinError(text) {
+    el.joinError.textContent = text;
+    el.joinError.hidden = false;
+  }
+
+  function clearJoinError() {
+    el.joinError.hidden = true;
+  }
+
   function setPct(value) {
     const pct = Math.max(0, Math.min(100, Math.round(value)));
     el.pct.textContent = `${pct}%`;
@@ -189,12 +211,18 @@ export function boot(config) {
 
   function failed(err) {
     console.error(err);
-    status(String(err?.message ?? err), true);
+    clearJoinWatchdog();
+    const message = String(err?.message ?? err);
+    status(message, true);
+    showJoinError(message);
     started = false;
     el.join.disabled = false;
     el.whoSite.disabled = false;
     el.progress.hidden = true;
     el.ready.hidden = false;
+    /* #ready inside a hidden gate is the dead end this whole change is
+       about: the engine is showing its menu and the page shows nothing. */
+    el.gate.hidden = false;
   }
 
   // ---- the overlay ----------------------------------------------------
@@ -240,6 +268,12 @@ export function boot(config) {
   // loaded, so coming back is a connect command rather than another
   // download and another minute of unpacking.
   function afterLeave() {
+    clearJoinWatchdog();
+    /* Leaving only happens from a session that worked, so whatever the
+       watchdog recorded is stale: a reload here would throw away a live
+       engine for nothing. */
+    failedJoin = false;
+    clearJoinError();
     el.gate.hidden = false;
     el.ready.hidden = false;
     el.progress.hidden = true;
@@ -249,19 +283,96 @@ export function boot(config) {
     rejoining = true;
   }
 
+  // ---- the join watchdog ------------------------------------------------
+
+  /* The page cannot see the engine's screen, and this build does not
+     reliably report anything through Module.print. A join that fails
+     after the gate is hidden would therefore say nothing and leave the
+     player in the engine's main menu with no way back.
+
+     The rule for the web is that this never happens: a join ends either
+     in a match or back at the gate with an error. The watchdog is that
+     guarantee, independent of stdout. It polls the two signals that only
+     exist after a real join -- the game client dll loaded, and a
+     plausible match on the scoreboard -- and gives up at 30 s without
+     either.
+
+     A timeout chain rather than an interval keeps a single handle, which
+     is the only thing the cleanup points have to cancel. */
+  const WATCHDOG_POLL_MS = 2000;
+  const WATCHDOG_GIVE_UP_MS = 30000;
+
+  function clearJoinWatchdog() {
+    if (joinWatchdog === null) return;
+    clearTimeout(joinWatchdog);
+    joinWatchdog = null;
+  }
+
+  function armJoinWatchdog() {
+    clearJoinWatchdog();
+    let waited = 0;
+    const tick = () => {
+      joinWatchdog = null;
+      if ((clientTap && clientTap.addresses()) || plausible(readMatch())) {
+        return;   // past the modules, or already in a match: it worked
+      }
+      waited += WATCHDOG_POLL_MS;
+      if (waited < WATCHDOG_GIVE_UP_MS) {
+        joinWatchdog = setTimeout(tick, WATCHDOG_POLL_MS);
+        return;
+      }
+      recoverFromFailedJoin();
+    };
+    joinWatchdog = setTimeout(tick, WATCHDOG_POLL_MS);
+  }
+
+  /* Back to the gate with the error, and the next click starts the page
+     over instead of connecting. Connecting over a runtime that has
+     already been through a failed main menu is not safe, so failedJoin
+     makes join() reload (cache storage makes that cheap). */
+  function recoverFromFailedJoin() {
+    el.gate.hidden = false;
+    el.progress.hidden = true;
+    /* #ready, not hidden: the retry button and the player/site line live
+       inside it. A gate with the button hidden is still a dead end. */
+    el.ready.hidden = false;
+    status(t("couldNotConnect"), true);
+    showJoinError(t("couldNotConnect"));
+    started = false;
+    el.join.disabled = false;
+    el.whoSite.disabled = true;   // the relay stays pinned; same as afterLeave
+    el.join.textContent = t("retry");
+    rejoining = true;
+    failedJoin = true;
+  }
+
   // ---- joining ---------------------------------------------------------
 
   async function join() {
     if (rejoining) {
+      /* After a recovery the runtime has been through a failed main
+         menu; a connect over it is not safe. Reload instead: the modules
+         and the pack come back from Cache Storage, and the page starts
+         clean. */
+      if (failedJoin) {
+        location.reload();
+        return;
+      }
       rejoining = false;
       el.join.textContent = t("play");
+      clearJoinError();
       el.gate.hidden = true;
       attachOverlay();
       window.MeliOverlay.exec(`connect ${config.serverAddr}`);
+      // A retry that fails silently must not leave the player in the
+      // main menu either.
+      armJoinWatchdog();
       return;
     }
     if (started) return;
     started = true;
+    failedJoin = false;
+    clearJoinError();
 
     el.join.disabled = true;
     el.whoSite.disabled = true;   // the relay URL is pinned from here on
@@ -298,15 +409,27 @@ export function boot(config) {
         locateFile: (file) => `${config.modulesUrl}${file}`,
         print: (line) => {
           console.log("[xash]", line);
+          /* The two added patterns: the server rejecting the connect
+             (the engine's text about the '9' packet), and any side
+             module failing to load. Neither is something the engine
+             retries by itself, so the page has to take the player back. */
           const m = /Server issued disconnect\. Reason: (.*)/.exec(line)
                  || /(Server connection timed out)/.exec(line)
-                 || /(Couldn't connect to server)/i.exec(line);
+                 || /(Couldn't connect to server)/i.exec(line)
+                 || /(connection rejected|validation rejected|steam validation)/i.exec(line)
+                 || /(failed to load|couldn't load) .*(\.so|library|module)/i.exec(line);
           if (m) {
-            status(m[1] || t("couldNotConnect"), true);
+            const message = m[1] || t("couldNotConnect");
+            clearJoinWatchdog();
+            status(message, true);
+            showJoinError(message);
             started = false;
             el.join.disabled = false;
             el.progress.hidden = true;
             el.ready.hidden = false;
+            /* Without this the recovery is painted inside a hidden gate,
+               which is the same dead end: the engine is in its menu. */
+            el.gate.hidden = false;
           }
         },
         printErr: (line) => console.warn("[xash]", line)
@@ -369,6 +492,9 @@ export function boot(config) {
       // here only fights that.
       armCanvasInput();
 
+      // Armed before the engine starts, so a join that goes nowhere is
+      // caught even when nothing reaches print(): see armJoinWatchdog.
+      armJoinWatchdog();
       em.callMain(engineArgs({
         size,
         hudScale: hudScale(window.innerWidth, get(KEYS.hudSize)),
