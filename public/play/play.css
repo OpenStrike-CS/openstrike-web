@@ -82,18 +82,15 @@ body {
 
 /* the one sticker accent, same treatment as the landing hero */
 .logo {
-  width: min(100%, 260px); height: auto; justify-self: center;
+  height: 174px; justify-self: center;
   transform: rotate(-3deg);
   filter: drop-shadow(9px 11px 0 rgba(255, 230, 0, .16));
   margin-bottom: 6px;
-  position: relative;
-  aspect-ratio: 640 / 427;
 }
 /* One team sticker, chosen at random on load (see play/index.html). It is
    static: no crossfade, no rotation. */
 .logo-img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%; object-fit: contain;
+  display: block; height: 100%; width: auto; object-fit: contain;
 }
 
 h1 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: 0; }
